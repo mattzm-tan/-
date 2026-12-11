@@ -1,0 +1,102 @@
+name: 编译漫剧工坊 IPA（迷你·免xcodegen）
+
+# 新建文件 .github/workflows/build-ipa2.yml，把本文件全部内容粘进去 → Commit
+# 本文件很小，复用你仓库里已有的源码，不依赖 xcodegen。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: 取出源码和工程脚本
+        shell: bash
+        run: |
+          curl -sL "https://raw.githubusercontent.com/${{ github.repository }}/main/.github/workflows/build-ipa.yml" -o old.yml
+          python3 - <<'PYEOF'
+          import base64, re
+          s = open('old.yml', encoding='utf-8').read()
+          m = re.search(r"cat > src\.b64 <<'B64EOF'\n(.*?)\n\s*B64EOF", s, re.S)
+          open('src.tgz','wb').write(base64.b64decode(re.sub(r'\s','',m.group(1))))
+          print('源码包字节:', __import__('os').path.getsize('src.tgz'))
+          PYEOF
+          tar xzf src.tgz
+          cat > gen.b64 <<'GENEOF'
+          H4sIAAAAAAACA+1ae28bVRb/35/iMkUau7hOUgpUSRPkxzid7cS2PE7aqKlGE/vaHjKZsWbGeVBF6rIISIHyUGFXdKtl0aKyQjzE7kKBAl8mTtq/+Ap77p07
+          43l47LRbtLDaRErsc8/r/u455557Z048MdW3ral1zZjCxhbq7Tpd03g6dQId3frn4Y2Pj27+5fC1t1Fup2m2cM8yX5gif3DTyfXWd8jHn++9cXD3zYMfb9//
+          1/uIcnWwkdI2e6blINPOoq5qd3VtPZWqV6sNNI/4HI9G/5xAD/767dGtzw8/JH8HP7z3873XBm9/ipZU44V+vtebQoffvX304e9/vrefkutFpSTWiT5vmE/V
+          6tXfBSlDr/lUvlar5JeEsABM8/Dm1w9uvXK4f+3wz/vI3tbaDjp8/9WD778G40e37g6++NZ3ithtazq2QcnlK6m2aaFWL4taBsyybdhIM2DCuW1V30gz9zKz
+          KTIx4Lg8e4VItRCVIqwtItFGhumgVs52VMsB6043DfhkrlAxwto2CK8NYOJWGowwjeQHhNtGDhstT456zwc4qBLicE7t9YAxDe71VKebe8HUjDTxvW1kchbu
+          6WoTp/m1NT7LT/GZjDvLHLGazqR6lmY4aV4OYHP43pezfBbp2EhTVhAhEUNj5eiTfww+/2Bw84uDu9fQ6TPo4Ic3kVhKtXAb9bVWegPvMg8t7PQtw4uPnN1V
+          Z8gozIisWjqTyXXxTkvrYBu8uDx7+syVXB+mYYFLdKUVsQRa5qlWXlEISSg2FIXPpJbyYkVZrNcCw4xUXa5RDuAuLRcbclgBJQW4Gvn6otAghnwuRgroUOpC
+          OaaFECmTXF2uFwVZqZ3Py8KQLUSmjOU6hOfFav1CjDc6QtnrQoLmyIDnKcWmWF5UJFFuhFEjZEINTjnO2VhshBg9SaVUWIzrU0pCYXkxzFgXpBGMQBU8P5mN
+          sEqf6Gv0KCGFAaKvjwayYuE2Sdmr7VmXF77P8k+1M26CkfyiQbyXWu9rekvxUtznp+TREinJrQUq/JNYlqXUND81hZ548uRyo3z25JNPgCNAuur+W4NMb3a1
+          LbyCLVszDRCcmfOGmrpq265xj7TnD5rrpO4OxZ55NjIUkIO/J1CtcKlAXC+Dr9Spk6iAO+B8cADZIEkUnoTMT4Xn5+apmm6DiTXnagCey+0rewj0XfUqyrpq
+          Y0PdxOl2Zo/Iy2bfasJMTk4Rp65qNkEoaHeOmqhDVSBIe8s0Xu/JqTm05wECXILRGjOXAAxl1xS2oLbEoAgNPgQcx3Y6jEDI3ByCFXcuGOa2QeiN3R4GLpuC
+          R6qgW9PnEFELA9zV9h43x8YbFibM3LmOZfZ7C9wQG+ZgoBS5/rE9cI8E6iS/8E5P15qaE3Br2yIBbhFpGFIJTHMATlPvt7BoiEYL7wDXtO9tyF7E68KyKDWG
+          JRf2ypFLO2ZtgstrAdjbprVh01CowZYSX+URPFGFDLdovaXgDeU95LzkI79DFEeYmQty0iTKU7NLqr0BUqdnzjx35uzTz555LsTolaF0kJgJsVh9o2rou2XT
+          KsEebu5uYsOpmbYDHQ/knq0ZHboeQ5ERAB8DFh/nRRJoUWApMQFJbx/eSwaMiodmBdVRb8GCs7mPy8GHy8NswLVggshUqmaZrT4poh7jSMgTUi8GcTgFYxb+
+          AzxGzSAxxcfMhABDTDKnHmmWgUAaGQZ+5FSgWmzhhmp1sBMNoOBYQhz5fVh4kmOBDKqdC+FGU7BoGm2t07doGZM02yGaIs0PtUbzAjWD7Egn/CQwo+5zvm8c
+          2a1iiU/zyx61kqGmjRoebqGxwJ1coWIikbaQStSxHbExMlKo5/X+xHIERy1of6BSa4mc7XDw+WiFR3tuTFaOwzTcHYBzUjqE3GUK2ObGNc1NurPhHBs45cBI
+          cLMbnwDjwtjPg5p7eI6mACMnRD877Hg1hHK6Hd/YBGCsYdRUx7G09b7jNpkhwTWHhjrZx911dNzJ2KJRUy1V17EealbdXwn6l+Vex1JbuNjFTbKhzTwzPR3i
+          2jtu/kXPKcdKQA+SMbkHawsbgrau6ZqzO+yguUukx0IzZ3LTXCSSt7Bu9sh+Woc1oszYCLFAIstN1TBwC7ZfgRxZYbu1I/vtmrNBWjtXRywn1hxsZCMrAOUh
+          OyZvNlXNcCstoOXvrqPCGvLCY4wcbGtSviicr0oloR4VJDiWNKvGuk1u1HjdNJ34oOOGyqjKlly8E2tOPLsSMsRPLL+UJXeAI1gSEm5SrUzOuRE2fs3d3zEg
+          8RGWJ+ErHxPdcTtdMrLy48d1Ymf5aAfe7C+6ZPLxFuxSsRCrsugUYjlMb+PIZ6XZ7qSbWiuLyFzYxdzO/GX3AnLHuzdkKweMLgiEOdh9hZhDKzfKj7kECQq3
+          jB2HVdIkzWtOXrqYX5UVWcjXi+eVZVmoK7V847wMQpXqXKJYUcpXFhWhki9IgrIERVESiMiqII+RqZYERRYXK4rcWJXIPduSavRVPVmiJKwIUrW2JFQaSkPI
+          L/nFcjQ7c6dWF1ZE4eJEf8Ta+WpFqMKRWahJ1VXXCq2wZOd9NjedLCqXLrA7eK3XNQ1s2mN4L4rlhrIi1GWxWiGXTeMUu/aFEvi0IhYFpZxfEqVVMu+Z7OnE
+          qe/FBqLdIQ2z0eI+md0i74Sq0cjoD+WJlMM7DtHmZ0HwPjPLl/B6v0Ouwscw1gUpy9exjiELCesJ5O6CCLhohjkd57eaYLIsNIr5Rl6qLirF6lJNlCDHFoWK
+          UM83IB9odFAmRV5dKlQlRbjUECokWP77GeW7KVbK1Rq9sC6L1ND4zPK5LwirsMCFvtHScUmze7q6y84i3OG9Twf7dwbffDy4fZ07rq6KXARxS1221Q4uYbtp
+          aT2HtaBHNz85+O7G4etvHr7z8uCtl+5f+8Pg1o+Ht9mDN9fc/Tvv3t//6uDujaOb3z+4/dFD2K11TceUtHVLtXbzrdYYB65fZ49vPngZHDjaf3Xw7hv377zy
+          4KN3Dn66PfjsT4PXviSPw1554xGtJ5s++P6Gq/nBtf3D1//ug3BsQ8tifnhIk5vYwBBQWhvbjrIIX1j6P9TqL4uS2jeaXblpYWw8jJpHL8/e4bWwXCnBhiCW
+          QFYsiwJ5yEkOp3hH3STHU+/x5WRN7IEn92Sa9eCEkOEmVX1hSWwoUrUI+VkXK4sTE/q3t1f4Rd2r0IEHT6Nqf5QtWvmHHdrknWfYocWOwJE9LH5ETr4feEyn
+          5oT+e4Qv8fY7xGIn3Fb6Wyx1kiKdcDPr77Hs+EXBHt9ew56r9nUn5Ihor2i2tq7j2NF8FDcr88xa4rXuY74n/GVRD8T2eNAD0f1rwnyYWhMTgo88NSWTs0zT
+          qbq3ZeyGKfEujdnbI0+OYSEh9Z15fs3g3fclpMxT5Is/wv4P359Ivmfhs/4lTCYFJ8hNdQO3NMumvWQW4R2Yi2JuzDesPgYGKF3hVzUoGx9584bPZPltPovZ
+          3dM833fap87ymdy2pTk4zdzz398YfPOVu8OTNzeOo30o+bc7gy/f8l748Kbtv6aRRfzgsz/ev/4ST98COQU/7FUQZHdVC7eQ3eziTUzeFPrxlvuOEA1ddMod
+          QAc//AStAJVMuSQF0IHliruJ+J2mq7WlOirvfqciNh+GdqgoBjAzO4/aPM+fe35nU0db7qXgPDeTm+aQjym33CifOss9v5A6J7tCgfvOFV/mmWkQCqh4jlsg
+          G865wvBaAvXYHar2IqZkFfLDnudgZ+UQhUPcdJ+4lgLX6O74AnujJ6hPMBwLGBaGL/tER3ddtWXTakArRGczNAbUet8w4lRIiramx+l5+tbCCLqh6rsv+vSF
+          0MtH5/yZDq/pfZJIrpi1toateQ4ibROaRA4V9D6mYRccDVwhckN5UjfmudAVf0A+Msoh3wNSMh1VM4jmpvdxdqjHf2ksOpmp+GyC8E9F8feXbSph3UIDLoUs
+          FQuYeHmf52jt5qDs6ZCquEW/drAVBIveaee8kbIJpxgq7JNyklQqDHW4je4xdXjMno6u2dfhVIG9bpmkSN7q2IKxFQldMjEa8kNUwiT3exALV+lvBw3dBcHZ
+          1SHyoCD0bVzs2465edG0NiBDSpoFNkxrd56rVDmkdQzTwnaNlA2blFTZUR1cNVytLg+plJ2S2eyTm0JWb4Y5SEdlbG1pTSyQTtWtPxD92IK05BAUHHNbMtnJ
+          SNvs6wy5eFUhC8GeBZPCQL4ii31wpw52lwAIMrVY1flfSPFx+R0Yi4DEYjcYqy7JLaR4TPiyjuc4aYRsdQu3GqapB0GbGGJjw+f/6/8Y1z+02i7N3RnxxPrF
+          NITYmQb3TcHjhJCFt7CqMwHRqFod1YBOwwosNZgI6oOWZsqNtIUUtEFe48Xe3Qp1XsFWynuP+inE57zWi2c9a0DF2NbU5Yt3pqxRJJ1mQFUm9W+zkpCcpC4A
+          AA==
+          GENEOF
+          python3 - <<'PYEOF'
+          import base64, gzip
+          open('gen_pbxproj.py','wb').write(gzip.decompress(base64.b64decode(open('gen.b64').read())))
+          PYEOF
+          echo "Swift 文件数: $(find ManjuApp -name '*.swift' | wc -l)"
+
+      - name: 生成 Xcode 工程（免 xcodegen）
+        run: python3 gen_pbxproj.py
+
+      - name: 编译（不签名）
+        run: |
+          xcodebuild \
+            -project ManjuApp.xcodeproj \
+            -scheme ManjuApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            clean archive -archivePath build/ManjuApp.xcarchive
+
+      - name: 打包未签名 IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ManjuApp.xcarchive/Products/Applications/ManjuApp.app Payload/
+          zip -q -r ManjuApp.ipa Payload
+          ls -lh ManjuApp.ipa
+
+      - name: 发布到 Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ipa-v2
+          name: 漫剧工坊 IPA（未签名·免xcodegen）
+          body: 下载 ManjuApp.ipa → 用 Scarlet / ESign 在手机上签名安装。
+          files: ManjuApp.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
