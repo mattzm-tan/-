@@ -330,11 +330,21 @@ jobs:
       - name: 安装 XcodeGen
         run: brew install xcodegen
 
-      - name: 生成工程（免签名）
+      - name: 改为免签名配置
         run: |
-          sed -i '' 's/CODE_SIGN_STYLE: Automatic/CODE_SIGN_STYLE: Manual/' project.yml
-          sed -i '' 's/DEVELOPMENT_TEAM: "YOUR_TEAM_ID"/DEVELOPMENT_TEAM: ""/' project.yml
-          xcodegen generate
+          python3 - <<'PY'
+          p = 'project.yml'
+          s = open(p, encoding='utf-8').read()
+          s = s.replace('CODE_SIGN_STYLE: Automatic', 'CODE_SIGN_STYLE: Manual')
+          s = s.replace('DEVELOPMENT_TEAM: "YOUR_TEAM_ID"', 'DEVELOPMENT_TEAM: ""')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('----- 修改后的 project.yml -----')
+          print(s)
+          print('----- 结束 -----')
+          PY
+
+      - name: 生成工程（免签名）
+        run: xcodegen generate
 
       - name: 编译（不签名）
         run: |
